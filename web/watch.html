@@ -1,210 +1,46 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>观看 · 数学概念可视化</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>播放 · 数学概念可视化</title>
+  <meta name="theme-color" content="#101118">
+  <link rel="icon" href="assets/logo.png" type="image/png" sizes="128x128">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/content.js"></script><script defer src="assets/chapter-data.js"></script><script defer src="assets/concepts.js"></script>
+  <script defer src="assets/atlas.js"></script><script defer src="assets/player.js"></script>
 </head>
 <body>
-
-<nav class="nav">
-  <div class="nav-inner">
-    <div class="brand">数学概念可视化<span class="dot">.</span></div>
-    <div class="nav-links">
-      <a href="index.html">概念库</a>
-      <a href="index.html#about">关于项目</a>
-    </div>
-  </div>
-</nav>
-
-<main class="wrap watch">
-  <div class="crumb"><a href="index.html">概念库</a> / <span id="crumb-title">—</span></div>
-
-  <h1 id="title">加载中…</h1>
-  <div class="sub" id="sub"></div>
-
-  <div class="player-shell">
+<header class="mast"><nav class="wrap mast-inner" aria-label="主导航">
+  <a class="brand" href="index.html"><img class="mark" src="assets/logo.png" alt="" width="36" height="36"><span data-t="brand">数学概念可视化</span></a>
+  <div class="navlinks"><a href="index.html">概览</a><a href="concepts.html">概念库</a></div>
+  <a class="repo" id="github-link" href="https://github.com/Algorandius/srtp-math-vis" target="_blank" rel="noopener">GitHub</a>
+</nav></header>
+<main class="wrap inner-page"><a class="crumb" href="concepts.html">返回概念库</a><header class="watch-title"><p class="eyeline" id="course"></p><h1 id="title">动画播放</h1><p id="summary" class="intro"></p></header>
+<div id="viewer" class="watch-layout">
+  <section aria-label="视频播放">
     <div class="video-box">
-      <video id="video" controls preload="metadata" playsinline></video>
+      <video id="video" controls playsinline preload="metadata" aria-label="概念动画"></video>
     </div>
-
-    <div class="controls">
-      <button class="btn primary" id="btn-bgm">切换 BGM 版</button>
-      <div class="time-readout">
-        当前 <b id="t-now">0:00</b> / <b id="t-total">0:00</b>
-      </div>
-      <div class="chip" id="chapter-now">章节：—</div>
+    <div id="track" class="track" aria-label="章节时间轴"></div>
+    <div class="player-strip">
+      <span id="now" aria-live="off"></span>
+      <button id="voice" type="button" aria-pressed="false" hidden>开启配音</button>
+      <button id="bgm" type="button" aria-pressed="false">开启背景音乐</button>
     </div>
-  </div>
-
-  <div class="timeline">
-    <h2>章节时间轴</h2>
-    <div class="track" id="track">
-      <div class="playhead" id="playhead" style="left:0"></div>
-    </div>
-  </div>
-
-  <div class="qa-shell">
-    <h2>上下文感知答疑 · 预留位</h2>
-    <p>
-      这一块以后接入答疑模块：学生在此提问时，系统会把
-      <code>当前概念</code> + <code>播放位置</code> + <code>该时间段的画面描述</code>
-      一起交给模型，使回答指向具体画面与步骤。
-      现在先留空，等区间表与概念描述规范定稿后接入。
-    </p>
-  </div>
+    <p id="media-message" role="status"></p>
+<section id="experiment" class="experiment" hidden>
+  <h2>定义实验台</h2><p id="experiment-prompt"></p>
+  <canvas id="experiment-plot" aria-hidden="true"></canvas>
+  <div class="lab-controls"><label for="parameter" id="parameter-label"></label><input type="range" id="parameter"><output for="parameter" id="parameter-value"></output></div>
+  <p id="experiment-result" aria-live="polite"></p>
+</section>
+  </section>
+  <aside class="chapters">
+    <h2>章节目录</h2>
+    <div id="chapter-list"></div>
+  </aside>
+</div>
 </main>
-
-<footer class="footer">
-  <div class="wrap">
-    <div>© 2026 SRTP · 数学概念可视化学习系统</div>
-    <div>指导教师：胡海波</div>
-  </div>
-</footer>
-
-<script src="assets/concepts.js"></script>
-<script>
-/* 播放页逻辑
- *
- * 三件事：1) 按 URL 的 ?c= 找到概念并加载视频
- *        2) 按 chapters 画时间轴，播放头与章节高亮随 currentTime 走
- *        3) 点色块可以跳到该章开头
- *
- * 没有用任何框架，全部是原生 DOM 事件 —— 目的是让学生/队友能直接读懂。
- */
-
-function fmtTime(sec) {
-  if (!isFinite(sec) || sec < 0) sec = 0;
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return m + ":" + String(s).padStart(2, "0");
-}
-
-// ---- 1. 取概念 ----
-const params = new URLSearchParams(location.search);
-const slug = params.get("c") || (CONCEPTS[0] && CONCEPTS[0].slug);
-const concept = CONCEPTS.find(function (c) { return c.slug === slug; });
-
-if (!concept) {
-  document.getElementById("title").textContent = "没有找到这个概念";
-  document.body.insertAdjacentHTML("beforeend",
-    '<p class="wrap">请从 <a href="index.html">概念库</a> 进入。</p>');
-  throw new Error("concept not found: " + slug);
-}
-
-document.title = concept.title + " · 数学概念可视化";
-document.getElementById("crumb-title").textContent = concept.title;
-document.getElementById("title").textContent = concept.title;
-document.getElementById("sub").textContent =
-  concept.course + " · " + concept.chapter + " · " + concept.summary;
-
-const video = document.getElementById("video");
-let useBg = false;
-
-function setSource(bg) {
-  const wasPlaying = !video.paused;
-  const at = video.currentTime || 0;
-  video.src = bg ? concept.videoBg : concept.video;
-  video.addEventListener("loadedmetadata", function once() {
-    video.removeEventListener("loadedmetadata", once);
-    video.currentTime = at;
-    if (wasPlaying) video.play();
-  });
-  video.load();
-}
-setSource(false);
-
-document.getElementById("btn-bgm").addEventListener("click", function () {
-  useBg = !useBg;
-  this.textContent = useBg ? "切换无声版" : "切换 BGM 版";
-  setSource(useBg);
-});
-
-// ---- 2. 画时间轴 ----
-const track = document.getElementById("track");
-const playhead = document.getElementById("playhead");
-const segs = [];
-
-// 时间轴的总长以「章节表最后一章的结尾」为基准来切色块，
-// 但播放头的位置以 video.duration 为准 —— 两者可能差几秒（dry-run 不计尾帧）。
-// 若混用，播放头会超出轨道右端、首章也点不亮。
-let chapterTotal = concept.chapters[concept.chapters.length - 1].end;
-
-concept.chapters.forEach(function (ch, i) {
-  const width = (ch.end - ch.start) / chapterTotal * 100;
-
-  const el = document.createElement("div");
-  el.className = "seg";
-  el.style.width = width + "%";
-  el.title = ch.name + "（" + fmtTime(ch.start) + "）";
-  el.innerHTML = "<span>" + ch.name + "</span>";
-
-  // 宽度不足约 3.2% 时文字必然被切，只留色块，避免出现半个字
-  if (width < 3.2) el.classList.add("narrow");
-
-  el.addEventListener("click", function (e) {
-    e.stopPropagation();
-    video.currentTime = ch.start + 0.05;
-    video.play();
-  });
-
-  track.appendChild(el);
-  segs.push(el);
-});
-
-// 把播放头插到轨道最上面，别被色块背景挡住
-track.appendChild(playhead);
-
-// 点轨道空白处也能跳转
-track.addEventListener("click", function (e) {
-  const rect = track.getBoundingClientRect();
-  const ratio = (e.clientX - rect.left) / rect.width;
-  const dur = video.duration || chapterTotal;
-  video.currentTime = Math.max(0, Math.min(dur - 0.1, ratio * dur));
-});
-
-// ---- 3. 同步 ----
-function chapterAt(t) {
-  for (let i = 0; i < concept.chapters.length; i++) {
-    const ch = concept.chapters[i];
-    if (t >= ch.start && t < ch.end) return i;
-  }
-  return concept.chapters.length - 1;
-}
-
-let lastIdx = -1;
-
-function sync() {
-  const t = video.currentTime || 0;
-  // 真实时长优先；元数据还没到时退回章节表长度
-  const dur = video.duration && isFinite(video.duration) ? video.duration : chapterTotal;
-
-  // 播放头位置：按真实时长归一化，超出就贴住右端
-  playhead.style.left = Math.min(100, t / dur * 100) + "%";
-
-  // 时间读数
-  document.getElementById("t-now").textContent = fmtTime(t);
-  document.getElementById("t-total").textContent = fmtTime(dur);
-
-  // 章节高亮
-  const idx = chapterAt(t);
-  if (idx !== lastIdx) {
-    if (lastIdx >= 0 && segs[lastIdx]) segs[lastIdx].classList.remove("active");
-    if (segs[idx]) segs[idx].classList.add("active");
-    document.getElementById("chapter-now").textContent =
-      "章节：" + concept.chapters[idx].name;
-    lastIdx = idx;
-  }
-}
-
-video.addEventListener("timeupdate", sync);
-video.addEventListener("seeked", sync);
-video.addEventListener("loadedmetadata", sync);
-video.addEventListener("durationchange", sync);
-// 首次进入：先把页面按「第 0 秒」画一遍，避免要等播放才显示章节
-sync();
-</script>
-
-</body>
-</html>
+<script defer src="assets/experiment.js"></script>
+<footer><div class="wrap foot"><span data-t="footer.copyright">© 2026 SRTP · 数学概念可视化</span><a id="footer-mail" href="mailto:14780892013@163.com">联系项目组</a></div></footer>
+</body></html>

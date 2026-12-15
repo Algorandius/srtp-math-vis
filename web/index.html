@@ -1,106 +1,35 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学概念可视化 · 学习系统</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>首页 · 数学概念可视化</title>
+  <meta name="theme-color" content="#101118">
+  <link rel="icon" href="assets/logo.png" type="image/png" sizes="128x128">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/content.js"></script><script defer src="assets/chapter-data.js"></script><script defer src="assets/concepts.js"></script>
+  <script defer src="assets/atlas.js"></script><script defer src="assets/hero.js"></script>
 </head>
 <body>
-
-<nav class="nav">
-  <div class="nav-inner">
-    <div class="brand">数学概念可视化<span class="dot">.</span></div>
-    <div class="nav-links">
-      <a href="index.html">概念库</a>
-      <a href="#about">关于项目</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap">
-    <h1>把<em>「过程」</em>画出来，<br>而不是只给一个结果。</h1>
-    <p class="lead">
-      高等数学与线性代数的核心概念，真正难的地方在于它们是「过程」与「关系」，
-      而教材只能静态呈现终点。这里用人工编写的动画把每一步展开，
-      并让答疑模块知道你现在正看到哪一秒。
-    </p>
-    <div class="hero-meta">
-      <div>概念数 <b id="stat-count">—</b></div>
-      <div>总时长 <b id="stat-duration">—</b></div>
-      <div>画质 <b>4K · 60fps</b></div>
-    </div>
-  </div>
-</header>
-
+<header class="mast"><nav class="wrap mast-inner" aria-label="主导航">
+  <a class="brand" href="index.html"><img class="mark" src="assets/logo.png" alt="" width="36" height="36"><span data-t="brand">数学概念可视化</span></a>
+  <div class="navlinks"><a href="index.html" aria-current="page">概览</a><a href="concepts.html">概念库</a></div>
+  <a class="repo" id="github-link" href="https://github.com/Algorandius/srtp-math-vis" target="_blank" rel="noopener">GitHub</a>
+</nav></header>
 <main class="wrap">
-  <div class="section-title">概念库</div>
-  <div class="grid" id="grid"><!-- 由 concepts.js 渲染 --></div>
-
-  <div class="section-title" id="about">关于项目</div>
-  <div class="qa-shell" style="border-style: solid;">
-    <h2>面向工科大一学生的数学核心概念动画库与上下文感知答疑系统</h2>
-    <p style="margin-top: 10px;">
-      重庆大学大学生科研训练计划（SRTP）项目。核心概念动画由人主导编写，
-      保证数学内容的正确性；在此基础上叠加与播放位置绑定的答疑模块，
-      使回答能指向具体画面与步骤。
-    </p>
+<section class="hero">
+  <div class="hero-copy"><p class="eyeline"><span class="rule"></span>SRTP 数学可视化项目</p>
+    <h1 class="display" data-t="hero.title">让数学<br><em>有形可见。</em></h1>
+    <p class="intro" data-t="hero.desc">从一道门到一条误差带，在可以暂停、回看的动画里，看清每一步推演。</p>
+    <div class="actions"><a class="primary" href="concepts.html" data-t="hero.btn.primary">浏览概念库</a><a class="textlink" href="watch.html?c=sequence_limit"><span class="triangle" aria-hidden="true"></span>观看第一课</a></div>
   </div>
+  <figure class="instrument" aria-labelledby="knot-title">
+    <div class="instrument-head"><div><span class="micro">参数曲线</span><h2 id="knot-title">环面纽结 <i>T</i><span id="knot-notation">(2, 3)</span></h2></div>
+    <button id="motion" type="button" aria-label="暂停旋转">暂停旋转</button></div>
+    <canvas id="knot" tabindex="0" aria-label="环面纽结，可拖动或用方向键旋转"></canvas>
+    <figcaption><label for="winding">纵向绕数 <i>q</i></label><div class="switch"><select id="winding"><option value="3">q = 3</option><option value="5">q = 5</option><option value="7">q = 7</option></select></div><span class="hint">拖动旋转</span></figcaption>
+  </figure>
+</section>
+<section class="library home-library" aria-labelledby="lib-title"><div class="section-heading"><h2 id="lib-title">概念放映室</h2><a href="concepts.html">全部概念</a></div><div class="card-grid" id="grid"></div></section>
 </main>
-
-<footer class="footer">
-  <div class="wrap">
-    <div>© 2026 SRTP · 数学概念可视化学习系统</div>
-    <div>指导教师：胡海波</div>
-  </div>
-</footer>
-
-<script src="assets/concepts.js"></script>
-<script>
-/* 首页：把 CONCEPTS 渲染成卡片。
- * 数据全在 concepts.js，新增动画不需要动这个文件。 */
-
-function fmtDuration(sec) {
-  const m = Math.floor(sec / 60);
-  const s = Math.round(sec % 60);
-  return m + " 分 " + String(s).padStart(2, "0") + " 秒";
-}
-
-const grid = document.getElementById("grid");
-let totalDuration = 0;
-
-CONCEPTS.forEach(function (c) {
-  totalDuration += c.duration;
-
-  const a = document.createElement("a");
-  a.className = "card";
-  a.href = "watch.html?c=" + encodeURIComponent(c.slug);
-
-  const tags = c.tags.map(function (t) {
-    return "<span>" + t + "</span>";
-  }).join("");
-
-  a.innerHTML =
-    '<div class="card-top">' +
-      '<span>' + c.course + '</span>' +
-      '<span>·</span>' +
-      '<span>' + c.chapter + '</span>' +
-      '<span class="badge done">4K 已发布</span>' +
-    '</div>' +
-    '<h3>' + c.title + '</h3>' +
-    '<p>' + c.summary + '</p>' +
-    '<div class="card-foot">' +
-      '<span>' + fmtDuration(c.duration) + '</span>' +
-      tags +
-    '</div>';
-
-  grid.appendChild(a);
-});
-
-document.getElementById("stat-count").textContent = CONCEPTS.length + " 个";
-document.getElementById("stat-duration").textContent = fmtDuration(totalDuration);
-</script>
-
-</body>
-</html>
+<footer><div class="wrap foot"><span data-t="footer.copyright">© 2026 SRTP · 数学概念可视化</span><a id="footer-mail" href="mailto:14780892013@163.com">联系项目组</a></div></footer>
+</body></html>

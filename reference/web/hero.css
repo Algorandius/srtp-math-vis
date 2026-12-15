@@ -1,0 +1,353 @@
+/* 首屏样式：背景线性空间动画 + 居中文案
+ *
+ * 与 style.css 分工：这个文件只管首页首屏，其他页不加载，避免互相影响。
+ * 配色沿用变量（橙=被检验对象，绿=极限），与动画成片一致。
+ */
+
+.page-hero {
+  /* 首屏整体至少占一屏，但不强制内容撑满：
+     高度由 nav + hero-stage 的自然高度决定，不足一屏时 min-height 兜底。
+     这样统计数字下面不会拖出一大片空档，滚动衔接也更自然。 */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ---------------- 背景画布 ---------------- */
+#hero-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+}
+
+/* 画布之上的压暗层：
+   网格是铺满整屏的，必须让文字区压得住它，否则密集的线会穿过标题。
+   但压太狠整屏就只剩黑底、网格白做了 —— 中心 0.62、边缘全透明，
+   既保住标题可读性，又让网格一直延伸到四角。 */
+.page-hero::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 42% at 50% 46%,
+      rgba(28, 28, 28, 0.62) 0%,
+      rgba(28, 28, 28, 0.34) 58%,
+      rgba(28, 28, 28, 0.00) 100%);
+}
+
+/* ---------------- 顶栏透明 ---------------- */
+.nav-transparent {
+  position: relative;
+  z-index: 10;
+  background: transparent;
+  border-bottom: none;
+  backdrop-filter: none;
+  flex-shrink: 0;
+}
+
+/* 右上角只留一个 GitHub 图标 */
+.github-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--text-dim);
+  border: 1px solid transparent;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.github-btn:hover {
+  color: var(--text);
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  text-decoration: none;
+}
+
+.github-btn svg {
+  display: block;
+}
+
+/* 文案未就绪时先隐藏，避免先闪一下 HTML 里的兜底文字再被替换。
+   注意：content.js 无论成功失败都会最终加上 content-ready，
+   否则 md 读不到时文字会永久隐藏 —— 那是比闪一下严重得多的问题。 */
+html:not(.content-ready) [data-t] {
+  visibility: hidden;
+}
+
+/* 标题里的橙色强调 */
+.hero-title em.accent {
+  font-style: normal;
+  color: var(--term);
+  text-shadow: 0 0 42px rgba(240, 160, 48, 0.5), 0 4px 40px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------------- 首屏主体 ---------------- */
+/* 让内容整体下沉：上方留一大段空白，标题落在视觉中线略下的位置，
+   比挤在顶部好看，也给背景网格留出展示空间。
+   底部不再用 flex:1 撑满一屏 —— 那样统计数字下面会拖出一大片空档，
+   看起来像内容没写完。改成按内容自然高度排布。 */
+.hero-stage {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(48px, 15vh, 170px) 24px 64px;
+  gap: 18px;
+  pointer-events: none;      /* 让鼠标事件落到画布上 */
+}
+
+.hero-copy {
+  max-width: 780px;
+  pointer-events: auto;      /* 但文案和按钮自己可点 */
+}
+
+.hero-title {
+  margin: 0 0 26px;
+  font-size: clamp(40px, 7.2vw, 84px);
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-shadow: 0 4px 40px rgba(0, 0, 0, 0.9);
+}
+
+.hero-title em {
+  font-style: normal;
+  color: var(--term);
+  text-shadow: 0 0 42px rgba(240, 160, 48, 0.5), 0 4px 40px rgba(0, 0, 0, 0.9);
+}
+
+.hero-sub {
+  margin: 0 0 20px;
+  font-size: clamp(15px, 1.8vw, 18px);
+  color: var(--text);
+  opacity: 0.9;
+  letter-spacing: 0.08em;
+}
+
+.hero-desc {
+  margin: 0 auto 40px;
+  max-width: 560px;
+  font-size: 14.5px;
+  line-height: 1.95;
+  color: var(--text-dim);
+}
+
+.hero-desc strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---------------- 按钮 ---------------- */
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.btn-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-family: inherit;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--line);
+  background: rgba(42, 42, 42, 0.72);
+  color: var(--text);
+  backdrop-filter: blur(6px);
+  transition: transform 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.btn-hero:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+.btn-hero.primary {
+  border-color: var(--term);
+  color: var(--term);
+  background: rgba(240, 160, 48, 0.10);
+  font-weight: 600;
+}
+
+.btn-hero.primary:hover {
+  background: rgba(240, 160, 48, 0.18);
+  box-shadow: 0 8px 30px rgba(240, 160, 48, 0.18);
+}
+
+/* 占位按钮：还没挂功能，但样式保持完整，只是不可点 */
+.btn-hero.ghost[disabled] {
+  cursor: default;
+  color: var(--text-dim);
+  opacity: 0.55;
+}
+.btn-hero.ghost[disabled]:hover {
+  transform: none;
+  border-color: var(--line);
+}
+
+.btn-hero .arrow {
+  transition: transform 0.18s;
+}
+.btn-hero.primary:hover .arrow {
+  transform: translateX(4px);
+}
+
+.hero-hint {
+  display: block;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  opacity: 0.55;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* ---------------- 底部统计 ---------------- */
+.hero-stats {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  gap: 56px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  padding: 0 24px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.hero-stats .stat {
+  text-align: center;
+}
+
+.hero-stats .stat b {
+  display: block;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+
+.hero-stats .stat span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  letter-spacing: 0.14em;
+}
+
+/* ---------------- 空文案的占位 ----------------
+ * content.md 里留空的 key，对应元素会被加上 .is-empty。
+ * 这里给它们保留版面高度，避免「删了字 → 整页往上跳 → 以后填字又往下挤」。
+ * 以后要填字，只改 md 即可，不用动这里。
+ *
+ * 占位高度刻意取「刚好够一行到三行」，不按最长文案预留：
+ * 留太多会在页面上形成一大片莫名其妙的白，反而像坏了。
+ */
+.hero-hint.is-empty {
+  min-height: 14px;
+}
+
+.strip-head h2.is-empty { min-height: 30px; }
+.strip-head p.is-empty { min-height: 20px; }
+.strip-item h3.is-empty { min-height: 24px; }
+.strip-item p.is-empty { min-height: 52px; }   /* 约两行正文 */
+
+/* 页脚：指导老师那行留空后不占位（它在页脚右侧，留着反而空一块） */
+.footer .is-empty { display: none; }
+
+/* 概念库：徽章、导语留空时不显示，避免出现空框 */
+.card .badge.is-empty { display: none; }
+.hero-compact .lead.is-empty { min-height: 0; display: none; }
+/* 完全透明：首屏的网格是 fixed 铺满全屏的，这一块要让它一路透到页脚，
+   否则会出现一条明显的「深色板块」把网格拦腰截断。
+   文字可读性靠网格本身够暗（透明度 0.075/0.16）来保证，不再铺底色。
+   只留极淡的顶部渐变做过渡，避免首屏和内容区之间出现生硬的边。 */
+.strip {
+  position: relative;
+  z-index: 5;
+  background: transparent;
+  border-top: none;
+  /* 上下留白比有字时小一些：现在这块是空的，
+     照原来的 52/76 会留出一大片没有内容的深色区域。 */
+  padding: 36px 0 48px;
+  margin-top: -24px;
+}
+
+/* 内容区文字加一点极弱的暗色投影：
+   网格透上来之后，正文位于线条上时仍能保持清晰，但不至于看出「描边」。 */
+.strip-head h2,
+.strip-head p,
+.strip-item h3,
+.strip-item p,
+.footer .wrap > div {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75), 0 0 14px rgba(0, 0, 0, 0.5);
+}
+
+.strip-head {
+  margin-bottom: 44px;
+}
+
+.strip-head h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.strip-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+.strip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 40px;
+}
+
+.strip-item h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.strip-item p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--text-dim);
+}
+
+/* ---------------- 小屏 ---------------- */
+@media (max-width: 720px) {
+  .hero-title { margin-bottom: 20px; }
+  .hero-desc { font-size: 13.5px; line-height: 1.85; margin-bottom: 32px; }
+  .hero-actions { gap: 10px; }
+  .btn-hero { padding: 12px 22px; font-size: 14px; }
+  .hero-stats { gap: 32px; }
+  .hero-hint { display: none; }   /* 手机上没有 hover，这句没意义 */
+  .hero-stage { padding: 40px 20px 40px; }
+  .strip { padding: 52px 0 60px; }
+}

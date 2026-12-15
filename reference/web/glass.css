@@ -1,0 +1,267 @@
+/* macOS 毛玻璃风格 —— 只给「除首页外」的页面用
+ *
+ * 首页是线性空间动画，保持原样；概念库与播放页改成毛玻璃。
+ *
+ * 毛玻璃的前提：玻璃后面得有东西。「纯灰底 + 模糊」等于什么都没模糊，
+ * 只会是一块发灰的半透明板。所以这里分三层来做：
+ *
+ *   第 1 层 body      多层径向渐变铺底（冷暖交替），提供可被模糊的色块
+ *   第 2 层 光斑      固定的两团大光斑（就是原来的光圈，这里调得更明显些）
+ *   第 3 层 组件      卡片 / 面板 / 顶栏半透明 + backdrop-filter: blur()
+ *
+ * 参数取值参考 macOS：
+ *   模糊半径 18–28px（再大会把背景糊成一团，失去「玻璃后面的形状」）
+ *   玻璃本身亮度比背景略高一点（rgba(255,255,255,0.06–0.09)）
+ *   边缘一圈 1px 高光（inset 白边），这是 macOS 玻璃最标志性的细节
+ */
+
+/* ══════════════════════════════════════════════
+   1. 背景：与首页同一色系，只是加了可被模糊的层次
+   ══════════════════════════════════════════════
+   首页底色是 #1c1c1c（中性冷灰）。内容页原来用 #1a1a1c 铺四层饱和渐变，
+   整体会偏蓝紫到 rgb(40,49,60)，跟首页并排就是两种画面 ——
+   切换时那一下色相跳变，比过渡动画本身更让人觉得「不自然」。
+
+   现在改成：底色与首页完全一致（#1c1c1c），
+   彩色渐变只作为极淡的层次，色调也收回到中性偏冷的灰蓝，
+   饱和度压到几乎看不出是「有颜色的」，只留下明暗起伏。
+   这样两页在视觉上属于同一套皮肤，切换时只有内容变化，没有配色跳变。 */
+body.has-glow {
+  background-color: #1c1c1c;
+  background-image:
+    radial-gradient(ellipse 72% 58% at 14% 6%,
+      rgba(120, 150, 175, 0.085) 0%, rgba(120, 150, 175, 0) 64%),
+    radial-gradient(ellipse 64% 54% at 86% 16%,
+      rgba(130, 128, 158, 0.065) 0%, rgba(130, 128, 158, 0) 62%),
+    radial-gradient(ellipse 68% 60% at 80% 94%,
+      rgba(168, 138, 106, 0.060) 0%, rgba(168, 138, 106, 0) 64%),
+    radial-gradient(ellipse 60% 50% at 14% 88%,
+      rgba(112, 138, 140, 0.050) 0%, rgba(112, 138, 140, 0) 66%);
+  background-attachment: fixed;
+}
+
+/* 去掉上一版的圆形光斑伪元素，改由上面的多层渐变承担 */
+body.has-glow::before,
+body.has-glow::after {
+  content: none;
+}
+
+/* 内容层要浮在渐变之上。
+   排除 .glow-noise —— 它自己要留在最底层（z-index 0），
+   否则会被这条规则抬到内容之上，把整个页面盖上一层噪点。 */
+body.has-glow > *:not(.glow-noise) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ══════════════════════════════════════════════
+   1b. 细噪点纹理：让毛玻璃「有东西可糊」
+   ══════════════════════════════════════════════
+   纯滑渐变即使加了 blur 也看不出模糊，因为背后本来就没有细节 ——
+   玻璃会退化成一块半透明板。macOS 的玻璃之所以明显，
+   是因为壁纸本身有纹理。
+
+   这里在背景里铺一层极低透明度的噪点（SVG feTurbulence 生成，
+   纯 CSS、无外部图片）。它肉眼几乎不可见，但被 blur 一糊，
+   玻璃面板与背景之间就出现了真实的质感差异。 */
+body.has-glow .glow-noise {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  /* 背景色相收敛到中性灰之后，色彩本身不再提供细节，
+     噪点就成了「让 blur 有东西可糊」的主要来源，因此比上一版略强。 */
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>\
+<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/>\
+<feColorMatrix type='saturate' values='0'/></filter>\
+<rect width='180' height='180' filter='url(%23n)' opacity='0.5'/></svg>");
+  background-repeat: repeat;
+  mix-blend-mode: overlay;
+}
+
+/* ══════════════════════════════════════════════
+   2. 通用玻璃质感的 mixin（用重复声明代替，纯 CSS 无预处理器）
+   ══════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════
+   3. 顶栏：macOS 的工具栏就是一块玻璃
+   ══════════════════════════════════════════════ */
+body.has-glow .nav {
+  background: rgba(38, 38, 42, 0.62);
+  /* 毛玻璃核心。saturate 让透过来的颜色更「活」，
+     只加 blur 会灰扑扑的。 */
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* 顶部渐变分隔线在玻璃上要更柔一点 */
+body.has-glow .nav::after {
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.10) 20%,
+    rgba(255, 255, 255, 0.10) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* ══════════════════════════════════════════════
+   4. 概念库：卡片
+   ══════════════════════════════════════════════ */
+body.has-glow .card {
+  background: rgba(255, 255, 255, 0.052);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+body.has-glow .card:hover {
+  background: rgba(255, 255, 255, 0.085);
+  border-color: rgba(240, 160, 48, 0.42);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* 标题区那条分隔线 */
+body.has-glow .hero {
+  border-bottom: none;
+}
+body.has-glow .hero::after {
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 18%,
+    rgba(255, 255, 255, 0.08) 82%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* ══════════════════════════════════════════════
+   5. 播放页：播放器外壳、控制条、时间轴、答疑区
+   ══════════════════════════════════════════════ */
+body.has-glow .player-shell {
+  background: rgba(20, 20, 22, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 视频本身保持纯黑，不要玻璃 */
+body.has-glow .video-box {
+  background: #000;
+}
+
+body.has-glow .controls {
+  background: rgba(255, 255, 255, 0.035);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+body.has-glow .controls::before {
+  content: none;
+}
+
+body.has-glow .timeline {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+/* 轨道底：玻璃上的凹陷感，用略暗+内阴影 */
+body.has-glow .track {
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+body.has-glow .track .seg {
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+body.has-glow .track .seg:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+body.has-glow .track .seg.active {
+  background: rgba(240, 160, 48, 0.20);
+}
+
+/* 答疑预留区：原来是虚线框，玻璃化后改成实线玻璃块 */
+body.has-glow .qa-shell {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 按钮：小尺寸的玻璃 */
+body.has-glow .btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+body.has-glow .btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+body.has-glow .btn.primary {
+  color: var(--eps);
+  border-color: rgba(88, 196, 112, 0.42);
+  background: rgba(88, 196, 112, 0.10);
+}
+
+body.has-glow .chip {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+/* 页脚：不用玻璃，只把分隔线调柔，免得底部堆太多层 */
+body.has-glow .footer {
+  border-top: none;
+}
+body.has-glow .footer::before {
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.07) 18%,
+    rgba(255, 255, 255, 0.07) 82%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* ══════════════════════════════════════════════
+   6. 降级：不支持 backdrop-filter 的浏览器
+   ══════════════════════════════════════════════
+   这类浏览器会把「半透明无模糊」画出来 —— 文字压在复杂渐变上会难读。
+   所以给一个更实的底色兜底，牺牲通透换可读。 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body.has-glow .card,
+  body.has-glow .timeline,
+  body.has-glow .qa-shell,
+  body.has-glow .player-shell {
+    background: rgba(42, 42, 46, 0.94);
+  }
+  body.has-glow .nav {
+    background: rgba(30, 30, 34, 0.97);
+  }
+}
+
+/* ══════════════════════════════════════════════
+   7. 减弱动效偏好
+   ══════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  body.has-glow .card { transition: none; }
+}

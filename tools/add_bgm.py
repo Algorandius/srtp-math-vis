@@ -15,13 +15,17 @@
     python tools/add_bgm.py <视频路径>             # 指定视频
     python tools/add_bgm.py <视频路径> -12         # 音量 -12 dB（越大声）
 
-输出到：media/with_bgm/<原文件名>_bgm.mp4
+标准 Manim 输出路径会在文件名中保留分辨率与帧率，例如 SequenceLimit_2160p60_bgm.mp4。
 """
+import argparse
+import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import imageio_ffmpeg
+import av
 
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
 ROOT = Path(__file__).resolve().parent.parent
@@ -61,7 +65,7 @@ def list_bgm():
     return files
 
 
-def build(video, gain_db):
+def build(video, gain_db, output=None):
     duration = probe_duration(video)
     tracks = list_bgm()
 
@@ -93,28 +97,47 @@ def build(video, gain_db):
                  f"afade=t=in:st=0:d={FADE_IN},"
                  f"afade=t=out:st={max(duration - FADE_OUT, 0):.2f}:d={FADE_OUT},"
                  f"volume={gain_db}dB[bgm]")
+    audio_output = "[bgm]"
+    with av.open(str(video)) as source:
+        if source.streams.audio:
+            parts.append("[0:a:0][bgm]amix=inputs=2:duration=first:normalize=0,"
+                         "alimiter=limit=0.98:level=0:latency=1[mix]")
+            audio_output = "[mix]"
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = OUT_DIR / f"{video.stem}_bgm.mp4"
+    quality = video.parent.name
+    quality_suffix = f"_{quality}" if re.fullmatch(r"\d+p\d+", quality) else ""
+    # 带旁白的混音只能写入本机配音目录。静音母版沿用概念库的纯音乐路径。
+    if audio_output == "[mix]":
+        default = ROOT / "media" / "with_voice" / f"{video.stem}{quality_suffix}_mix.mp4"
+    else:
+        suffix = "" if video.stem == "VectorBasis" else "_MusicOnly"
+        default = OUT_DIR / f"{video.stem}{suffix}{quality_suffix}_bgm.mp4"
+    out_path = output or default
+    out_path.parent.mkdir(parents=True, exist_ok=True)
 
     cmd = [FFMPEG, "-y"]
     cmd += ["-i", str(video)]
     for t in tracks:
         cmd += ["-i", str(t)]
     cmd += ["-filter_complex", ";".join(parts)]
-    cmd += ["-map", "0:v:0", "-map", "[bgm]"]
+    cmd += ["-map", "0:v:0", "-map", audio_output]
     cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest"]
-    cmd += [str(out_path)]
-
     print("\n开始合成（视频流直接复制，很快）…")
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="ignore")
-    if r.returncode != 0:
-        print(r.stderr[-2500:])
-        sys.exit("合成失败")
+    with tempfile.TemporaryDirectory(dir=out_path.parent) as scratch:
+        temp = Path(scratch) / out_path.name
+        r = subprocess.run([*cmd, str(temp)], capture_output=True, text=True,
+                           encoding="utf-8", errors="ignore")
+        if r.returncode != 0:
+            print(r.stderr[-2500:])
+            sys.exit("合成失败")
+        temp.replace(out_path)
     print(f"\n完成：{out_path}")
 
 
 if __name__ == "__main__":
-    vid = Path(sys.argv[1]) if len(sys.argv) > 1 else newest_video()
-    gain = float(sys.argv[2]) if len(sys.argv) > 2 else -18.0
-    build(vid, gain)
+    parser = argparse.ArgumentParser(description="为成片添加背景音乐")
+    parser.add_argument("video", nargs="?", type=Path)
+    parser.add_argument("gain", nargs="?", type=float, default=-18.0)
+    parser.add_argument("--output", type=Path, help="指定音乐版的输出路径")
+    args = parser.parse_args()
+    build(args.video or newest_video(), args.gain, args.output)
