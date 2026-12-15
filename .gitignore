@@ -219,23 +219,33 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Manim 渲染输出
-# media/ 整体仍是渲染垃圾场，只白名单放行 4K 成片（走 Git LFS）：
-#   media/videos/*/2160p60/*.mp4    各概念的 4K 成片
-#   media/with_bgm/*_2160p60_bgm.mp4 配好 BGM 的 4K 成片
-# 低画质（480p15 / 1080p60）与中间产物一律不入库：体积大且可随时本地重渲。
+# Git LFS 只发布静音母版和纯音乐版。保留 4K 章节索引供网站校对。
+*.mp4
+*.mov
 media/*
 !media/videos/
 !media/with_bgm/
-media/Tex/
-media/texts/
-media/images/
-partial_movie_files/
-*.mp4
+media/videos/*/*
 !media/videos/*/2160p60/
+media/videos/*/2160p60/*
 !media/videos/*/2160p60/*.mp4
-!media/with_bgm/*_2160p60_bgm.mp4
-*.mov
+!media/videos/*/2160p60/sections/
+media/videos/*/2160p60/sections/*
+!media/videos/*/2160p60/sections/*.json
+media/with_bgm/*
+!media/with_bgm/*_MusicOnly_2160p60_bgm.mp4
+!media/with_bgm/VectorBasis_2160p60_bgm.mp4
+partial_movie_files/
+
+# 录音、合成语音、配音成片仅保存在本地。只共享分镜时间与文字稿。
+media/with_voice/
+assets/voice/**/*
+!assets/voice/**/
+!assets/voice/**/cues.tsv
+!assets/voice/**/timeline.json
+
+# 历史交接材料包含组员信息与本机工作路径。
+docs/项目接手记录-2026-11-19.md
 
 # 密钥与环境变量（严禁提交到云端）
 .env

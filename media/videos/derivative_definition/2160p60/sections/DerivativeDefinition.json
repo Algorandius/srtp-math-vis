@@ -1,0 +1,98 @@
+[
+    {
+        "name": "\u66f2\u7ebf\u4e0a\u4e00\u70b9\u7684\u65b9\u5411",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0000_\u66f2\u7ebf\u4e0a\u4e00\u70b9\u7684\u65b9\u5411.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "2883",
+        "duration": "48.050000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    },
+    {
+        "name": "\u5272\u7ebf\u4e0e\u5e73\u5747\u53d8\u5316\u7387",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0001_\u5272\u7ebf\u4e0e\u5e73\u5747\u53d8\u5316\u7387.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "2559",
+        "duration": "42.650000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    },
+    {
+        "name": "\u4ece\u5272\u7ebf\u5230\u5207\u7ebf",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0002_\u4ece\u5272\u7ebf\u5230\u5207\u7ebf.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "4197",
+        "duration": "69.950000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    },
+    {
+        "name": "\u4e00\u70b9\u5904\u7684\u5bfc\u6570",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0003_\u4e00\u70b9\u5904\u7684\u5bfc\u6570.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "4677",
+        "duration": "77.950000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    },
+    {
+        "name": "\u5bfc\u6570\u968f\u4f4d\u7f6e\u600e\u6837\u53d8\u5316",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0004_\u5bfc\u6570\u968f\u4f4d\u7f6e\u600e\u6837\u53d8\u5316.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "4641",
+        "duration": "77.350000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    },
+    {
+        "name": "\u5e73\u65b9\u51fd\u6570\u5bfc\u6570\u7684\u9762\u79ef\u89e3\u91ca",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0005_\u5e73\u65b9\u51fd\u6570\u5bfc\u6570\u7684\u9762\u79ef\u89e3\u91ca.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "4449",
+        "duration": "74.150000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    },
+    {
+        "name": "\u5de6\u53f3\u5bfc\u6570\u4e0e\u5c16\u70b9",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0006_\u5de6\u53f3\u5bfc\u6570\u4e0e\u5c16\u70b9.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "3039",
+        "duration": "50.650000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    },
+    {
+        "name": "\u5c40\u90e8\u7ebf\u6027\u8fd1\u4f3c\u4e0e\u77ac\u65f6\u901f\u5ea6",
+        "type": "default.normal",
+        "video": "DerivativeDefinition_0007_\u5c40\u90e8\u7ebf\u6027\u8fd1\u4f3c\u4e0e\u77ac\u65f6\u901f\u5ea6.mp4",
+        "width": 3840,
+        "height": 2160,
+        "nb_frames": "6102",
+        "duration": "101.700000",
+        "avg_frame_rate": "60/1",
+        "codec_name": "h264",
+        "pix_fmt": "yuv420p"
+    }
+]

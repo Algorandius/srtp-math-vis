@@ -1,0 +1,52 @@
+[
+  {
+    "name": "两个向量能到达哪里",
+    "video": "VectorBasis_01.mp4",
+    "nb_frames": 2340
+  },
+  {
+    "name": "向量的加法与数乘",
+    "video": "VectorBasis_02.mp4",
+    "nb_frames": 3180
+  },
+  {
+    "name": "坐标里的两个系数",
+    "video": "VectorBasis_03.mp4",
+    "nb_frames": 4650
+  },
+  {
+    "name": "线性组合",
+    "video": "VectorBasis_04.mp4",
+    "nb_frames": 5970
+  },
+  {
+    "name": "从一条直线到整个平面",
+    "video": "VectorBasis_05.mp4",
+    "nb_frames": 6510
+  },
+  {
+    "name": "共线与零向量",
+    "video": "VectorBasis_06.mp4",
+    "nb_frames": 6480
+  },
+  {
+    "name": "三维中的张成空间",
+    "video": "VectorBasis_07.mp4",
+    "nb_frames": 6420
+  },
+  {
+    "name": "线性相关与线性无关",
+    "video": "VectorBasis_08.mp4",
+    "nb_frames": 7590
+  },
+  {
+    "name": "基与坐标的唯一性",
+    "video": "VectorBasis_09.mp4",
+    "nb_frames": 9450
+  },
+  {
+    "name": "从基到线性变换",
+    "video": "VectorBasis_10.mp4",
+    "nb_frames": 2640
+  }
+]
