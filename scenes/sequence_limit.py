@@ -3,7 +3,7 @@
 概念动画：数列极限的 ε-N 定义
 
 教学意图：
-    让学生理解 ε 与 N 的依赖关系——ε 每缩小一次，N 被迫右移一次；
+    让学生理解 ε 与 N 的依赖关系——ε 收紧后，检验原来的 N 是否仍够用；
     且一旦越过 N，后续所有项永不出界。
 
 结构（基准时长约 10.5 分钟）：
@@ -426,7 +426,6 @@ class SequenceLimit(MovingCameraScene):
             mobs.append(m)
         self.terms = []
         self.failed = set()
-        self.passed = set()
 
         anims = [FadeOut(m) for m in mobs]
         if formulas is not None:
@@ -476,17 +475,11 @@ class SequenceLimit(MovingCameraScene):
         self.play(*[FadeOut(m) for m in mobs], run_time=run_time)
 
     def mark_fail(self, eps):
-        """把所有画出的项中，误差 >= eps 的标红（标过红的不会褪回）。
-        同时记下这些 n，供 apply_view 重建项时保留红色。"""
-        seq = getattr(self, "seq", a)
-        failed = self.failed
-        anims = []
-        for n, mob in self.terms:
-            if n in self.passed:
-                continue                 # 已按 N 分到右侧（黄色）的，不再被判红
-            if abs(seq(n)) >= eps - 1e-12:
-                anims.append(mob.animate.set_color(C_FAIL))
-                failed.add(n)
+        """严格按实际误差判色。门前的点也可能在误差带内。"""
+        failed = {n for n, _ in self.terms if abs(self.seq(n)) >= eps}
+        anims = [mob.animate.set_color(C_FAIL if n in failed else C_TERM)
+                 for n, mob in self.terms if (n in failed) != (n in self.failed)]
+        self.failed = failed
         if anims:
             self.play(*anims, run_time=3.5)
 
@@ -507,7 +500,6 @@ class SequenceLimit(MovingCameraScene):
         前 5 个慢速生成（看清“一项一个数”），其余快速带出，避免整体耗时过长。"""
         self.terms = []
         self.failed = set()
-        self.passed = set()
         ns = list(ns)
         head, tail = ns[:5], ns[5:]
         if head:
@@ -572,30 +564,6 @@ class SequenceLimit(MovingCameraScene):
             self.play(FadeIn(mask), run_time=out_time)    # 右侧绿带消失
             self.play(FadeOut(mask), run_time=in_time)    # 再出现
             self.wait(gap)
-
-    def mark_sides(self, N=None, run_time=2.5):
-        """N 线左侧（n ≤ N）的点一律红、右侧（n > N）的点一律黄。
-        以当前 N 为准重新判色（例如 N=25 之后回到 N=20 时，
-        原来偏红的那一段必须重新变黄），不做单向累积。"""
-        N = self.gate_n if N is None else N
-        if N is None:
-            return
-        anims = []
-        for n, mob in self.terms:
-            if n <= N:
-                if n in self.failed:
-                    continue
-                self.failed.add(n)
-                self.passed.discard(n)
-                anims.append(mob.animate.set_color(C_FAIL))
-            else:
-                if n in self.passed:
-                    continue
-                self.passed.add(n)
-                self.failed.discard(n)
-                anims.append(mob.animate.set_color(YELLOW))
-        if anims:
-            self.play(*anims, run_time=run_time)
 
     def draw_band(self, eps, x_max=MAX_N, run_time=3.0):
         """平滑绘制 ε 带：色块自左向右展开，上下虚线段同步逐段长出，
@@ -720,7 +688,7 @@ class SequenceLimit(MovingCameraScene):
     # ---------------- 章 0：片头 ----------------
     def ch00_title(self):
         title = Text("数列极限的 ε-N 定义", font=FONT).scale(0.85)
-        sub = Text("ε 每缩小一次，N 就被迫往右挪一次",
+        sub = Text("ε 缩小以后，原来的门还够用吗？",
                    font=FONT, color=GREY).scale(0.45)
         sub.next_to(title, DOWN, buff=0.45)
         self.play(Write(title), run_time=2.5)
@@ -895,7 +863,6 @@ class SequenceLimit(MovingCameraScene):
             self.blink_gate()             # 门停稳后闪三下（先消失再出现）
             if y_rng is not None:
                 self.blink_band_right()   # 门后那段绿带闪两次
-                self.mark_sides()          # N 左侧点变红、右侧点变黄
             self.mark_fail(eps)
             self.caption(note)
             self.wait(8.0)
@@ -911,7 +878,6 @@ class SequenceLimit(MovingCameraScene):
                         brace=False)
         self.blink_gate()
         self.blink_band_right()   # 门后那段绿带闪两次
-        self.mark_sides()          # N 左侧点变红、右侧点变黄
         self.mark_fail(0.05)
         self.wait(4.0)
 
@@ -928,14 +894,13 @@ class SequenceLimit(MovingCameraScene):
                         new_ns=range(85, 118), brace=False)
         self.blink_gate()
         self.blink_band_right()   # 门后那段绿带闪两次
-        self.mark_sides()          # N 左侧点变红、右侧点变黄
         self.mark_fail(0.01)          # n = 100 正好卡在带上，之后全部落入带内
         self.caption("n = 100 正好卡在带上，从 n = 101 起全部落进带内",
                      write_time=2.0)
         self.wait(8.0)
 
         self.clear_stage()
-        self.caption("ε 每缩小一次，N 就被迫往右挪一次", write_time=2.0)
+        self.caption("ε 缩小以后，原来的门还够用吗？", write_time=2.0)
         self.wait(8.0)
 
     # ---------------- 章 8：通式 ----------------
@@ -1010,7 +975,6 @@ class SequenceLimit(MovingCameraScene):
                         lab_x=8, run_time=7.0, brace=False)
         self.blink_gate()
         self.blink_band_right()   # 门后那段绿带闪两次
-        self.mark_sides()          # N 左侧点变红、右侧点变黄
         self.mark_fail(0.2)
         self.caption("ε = 0.2：门退到 N = 5，摆动被压进带里", write_time=2.0)
         self.wait(7.0)
@@ -1021,7 +985,6 @@ class SequenceLimit(MovingCameraScene):
                         lab_x=14, run_time=7.0, brace=False)
         self.blink_gate()
         self.blink_band_right()   # 门后那段绿带闪两次
-        self.mark_sides()          # N 左侧点变红、右侧点变黄
         self.mark_fail(0.1)
         self.caption("上下跳得再欢，门后也全部落在带内", write_time=2.0)
         self.wait(8.0)
@@ -1115,7 +1078,6 @@ class SequenceLimit(MovingCameraScene):
                         brace=False)
         self.blink_gate()
         self.blink_band_right()   # 门后那段绿带闪两次
-        self.mark_sides()          # N 左侧点变红、右侧点变黄
         self.mark_fail(0.1)
         self.caption("取 N = 100，当然也成立", write_time=2.0)
         self.wait(5.0)
@@ -1130,7 +1092,6 @@ class SequenceLimit(MovingCameraScene):
                         brace=False)
         self.blink_gate()
         self.blink_band_right()   # 门后那段绿带闪两次
-        self.mark_sides()          # N 左侧点变红、右侧点变黄
         self.mark_fail(0.1)
         self.caption("N 从来不唯一，够用就行", write_time=2.0)
         self.wait(6.0)
@@ -1177,7 +1138,7 @@ class SequenceLimit(MovingCameraScene):
                         lab_x=23, run_time=4.0, brace=False)
         self.blink_gate()
         self.blink_band_right()
-        self.mark_sides()
+        self.mark_fail(0.2)
         # 门线缩短一半（避免挡住上方公式），同时把 N=20 标签挪到线底下方
         line = self.gate[0]
         line_center = line.get_center()
@@ -1234,21 +1195,34 @@ class SequenceLimit(MovingCameraScene):
         self.seq = a
         self.terms = []
         self.failed = set()
-        self.passed = set()
         self.axis_nums = None
         self.gate_n = None
         self.gate_eps = None
+        self.next_section("片头")
         self.ch00_title()
+        self.next_section("直觉")
         self.ch01_intuition()
+        self.next_section("青蛙游戏")
         self.ch02_frog_game()
+        self.next_section("坐标系")
         self.ch03_axes()
+        self.next_section("逐项展开")
         self.ch04_terms()
+        self.next_section("ε带")
         self.ch05_eps_band()
+        self.next_section("门N")
         self.ch06_gate()
+        self.next_section("ε缩小")
         self.ch07_shrink_eps()      # 核心章节，节奏与镜头在此调
+        self.next_section("通式")
         self.ch08_formula_N()
+        self.next_section("振荡数列")
         self.ch09_oscillating()
+        self.next_section("反例")
         self.ch10_counterexample()
+        self.next_section("N不唯一")
         self.ch11_N_not_unique()
+        self.next_section("定义的三层量词")
         self.ch11b_quantifiers()
+        self.next_section("定义收束")
         self.ch12_definition()

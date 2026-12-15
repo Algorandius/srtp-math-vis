@@ -7,7 +7,7 @@
     函数极限的自变量可以从左右两侧趋近，因此分界由一条区间带给出，
     而不是一个点；定义中 0 < |x - x0| 这一条则要求把 x0 本身排除在外。
 
-    全片的主线是 ε 与 δ 的联动：ε 收窄一次，δ 就必须跟着收窄一次。
+    全片的主线是 ε 与 δ 的联动：ε 收紧后，检验原来的 δ 是否仍满足要求。
 
 章节（约 6 分 30 秒）
     ch00 片头           ch05 δ 被逼窄（核心）
@@ -268,8 +268,8 @@ class FunctionLimit(BaseScene):
         """δ=0.6 太大：左右两端都冲出 ε 带，标红。
 
         数值：eps=0.8, delta=0.6 → sup|f-1| = 1.56
-              f(1.6) = 2.56 > A+eps = 1.8    （右边冲高）
-              f(0.4) = 0.16 < A-eps = 0.2    （左边掉出）
+              f(1.5) = 2.25 > A+eps = 1.8    （右边冲高）
+              f(0.42) = 0.1764 < A-eps = 0.2    （左边掉出）
         两端同时失守，是本片「δ 太大」的第一次直观示范。
         """
         eps0, d0 = 0.8, 0.6
@@ -283,26 +283,26 @@ class FunctionLimit(BaseScene):
         # 指出右端的越界点。
         # 文字用白色而不是红色：红色在深色背景上偏暗、且和红点叠在一起时
         # 可读性差；红色留给"失控的曲线段"这一处语义就够了。
-        xr = 1.6
+        xr = 1.5
         yr = F_MAIN(xr)
         over = Dot(self.axes.c2p(xr, yr), color=C_FAIL, radius=0.09)
-        over_lab = MathTex(r"f(1.6)=2.56 > 1.8", color=WHITE).scale(0.5)
+        over_lab = MathTex(r"f(1.5)=2.25 > 1.8", color=WHITE).scale(0.5)
         over_lab.next_to(self.axes.c2p(xr, yr), UR, buff=0.16)
         over_lab.set_z_index(5)
         self.play(FadeIn(over, scale=0.5), Write(over_lab), run_time=1.4)
 
-        self.caption("右边跑出去了：f(1.6) = 2.56，比上限 1.8 高得多",
+        self.caption("右边跑出去了：f(1.5) = 2.25，比上限 1.8 高得多",
                      write_time=2.2)
         self.wait(4.0)
 
-        xl = 0.4
+        xl = 0.42
         over2 = Dot(self.axes.c2p(xl, F_MAIN(xl)), color=C_FAIL, radius=0.09)
-        over2_lab = MathTex(r"f(0.4)=0.16 < 0.2", color=WHITE).scale(0.5)
+        over2_lab = MathTex(r"f(0.42)=0.1764 < 0.2", color=WHITE).scale(0.5)
         over2_lab.next_to(self.axes.c2p(xl, F_MAIN(xl)), UR, buff=0.16)
         over2_lab.set_z_index(5)
         self.play(FadeIn(over2, scale=0.5), Write(over2_lab), run_time=1.4)
 
-        self.caption("左边也跑出去了：f(0.4) = 0.16，比下限 0.2 还低",
+        self.caption("左边也跑出去了：f(0.42) = 0.1764，比下限 0.2 还低",
                      write_time=2.2)
         self.wait(4.0)
 
@@ -420,7 +420,7 @@ class FunctionLimit(BaseScene):
             cur_band, cur_strip, cur_dlab = new_band, new_strip, new_dlab
             cur_eps = eps
 
-        self.caption("ε 每降一档，δ 就被逼窄一层——上一轮刚够用的 δ 总会失效",
+        self.caption("这几轮里，原来的 δ 失效后，缩小 δ 就能重新达标",
                      write_time=2.4)
         self.wait(3.6)
 
@@ -605,7 +605,7 @@ class FunctionLimit(BaseScene):
         self.clear_all()
 
         # 版面：坐标轴居中偏左（竖直方向大致居中），推导占右半屏。
-        # 纵轴只画到 2.6 —— 曲线画到 x=1.60 时 y≈2.56，刚好收在框内，
+        # 纵轴只画到 2.6 —— 曲线画到 x=1.60 时 y≈2.25，刚好收在框内，
         # 不会冲出坐标框、也不会顶到顶部字幕。
         axes = make_axes([0, 2.0, 0.5], [0, 2.6, 0.5],
                          x_length=5.4, y_length=2.2,
@@ -749,7 +749,7 @@ class FunctionLimit(BaseScene):
         ).arrange(DOWN, buff=0.16)
         chk.move_to(np.array([-3.85, -1.75, 0.0]))
         self.play(Write(chk), run_time=1.4)
-        self.caption("ε 小 10 倍，δ 就跟着小 10 倍——同步退让", write_time=2.2)
+        self.caption("在这个例子里，ε 缩小，仍然可以找到合适的 δ", write_time=2.2)
         self.wait(3.4)
 
         self.fade(axes, labels, curve, band, strip, chk, dtag, verify, x2_lab)
@@ -903,13 +903,23 @@ class FunctionLimit(BaseScene):
         self._zoom_now = 1.0
         self._cap_v_override = None
 
+        self.next_section("片头")
         self.ch00_title()
+        self.next_section("从门到带")
         self.ch01_from_gate_to_band()
+        self.next_section("ε带")
         self.ch02_eps_band()
+        self.next_section("δ带")
         self.ch03_delta_band()
+        self.next_section("越界标红")
         self.ch04_overshoot()
+        self.next_section("δ被逼窄")
         self.ch05_shrink()          # 核心章节
+        self.next_section("去心邻域")
         self.ch06_punctured()
+        self.next_section("左右极限")
         self.ch07_two_sides()
+        self.next_section("δ的求法")
         self.ch08_formula()
+        self.next_section("定义收束")
         self.ch09_definition()
