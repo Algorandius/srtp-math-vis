@@ -490,4 +490,3 @@ class DerivativeDefinition(Scene):
                 return [Transform(self.curve, parabola), FadeOut(self.sides), Create(self.tangent()),
                         Transform(self.curve_name, self.curve_label("f(x)=x^2"))]
         return []
-
