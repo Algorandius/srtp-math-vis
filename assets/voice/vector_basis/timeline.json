@@ -1,0 +1,471 @@
+[
+  {
+    "key": "target",
+    "chapter": "两个向量能到达哪里",
+    "start": 5.5,
+    "length": 11.0,
+    "speech": 8.8
+  },
+  {
+    "key": "puzzle",
+    "chapter": "两个向量能到达哪里",
+    "start": 16.5,
+    "length": 10.0,
+    "speech": 8.251
+  },
+  {
+    "key": "opening",
+    "chapter": "两个向量能到达哪里",
+    "start": 26.5,
+    "length": 12.5,
+    "speech": 10.24
+  },
+  {
+    "key": "shift",
+    "chapter": "向量的加法与数乘",
+    "start": 39.0,
+    "length": 14.0,
+    "speech": 11.706
+  },
+  {
+    "key": "add",
+    "chapter": "向量的加法与数乘",
+    "start": 53.0,
+    "length": 13.5,
+    "speech": 10.902
+  },
+  {
+    "key": "scale",
+    "chapter": "向量的加法与数乘",
+    "start": 66.5,
+    "length": 14.0,
+    "speech": 11.4
+  },
+  {
+    "key": "zero",
+    "chapter": "向量的加法与数乘",
+    "start": 80.5,
+    "length": 11.5,
+    "speech": 9.632
+  },
+  {
+    "key": "axes",
+    "chapter": "坐标里的两个系数",
+    "start": 92.0,
+    "length": 14.5,
+    "speech": 12.131
+  },
+  {
+    "key": "xpart",
+    "chapter": "坐标里的两个系数",
+    "start": 106.5,
+    "length": 12.0,
+    "speech": 10.005
+  },
+  {
+    "key": "ypart",
+    "chapter": "坐标里的两个系数",
+    "start": 118.5,
+    "length": 12.0,
+    "speech": 10.18
+  },
+  {
+    "key": "reverse",
+    "chapter": "坐标里的两个系数",
+    "start": 130.5,
+    "length": 12.0,
+    "speech": 10.607
+  },
+  {
+    "key": "free",
+    "chapter": "坐标里的两个系数",
+    "start": 142.5,
+    "length": 13.0,
+    "speech": 10.945
+  },
+  {
+    "key": "tilt",
+    "chapter": "坐标里的两个系数",
+    "start": 155.5,
+    "length": 14.0,
+    "speech": 11.779
+  },
+  {
+    "key": "basis",
+    "chapter": "线性组合",
+    "start": 169.5,
+    "length": 13.5,
+    "speech": 10.953
+  },
+  {
+    "key": "fixedb",
+    "chapter": "线性组合",
+    "start": 183.0,
+    "length": 12.0,
+    "speech": 10.181
+  },
+  {
+    "key": "fixeda",
+    "chapter": "线性组合",
+    "start": 195.0,
+    "length": 16.5,
+    "speech": 14.222
+  },
+  {
+    "key": "fraction",
+    "chapter": "线性组合",
+    "start": 211.5,
+    "length": 14.5,
+    "speech": 12.257
+  },
+  {
+    "key": "expand",
+    "chapter": "线性组合",
+    "start": 226.0,
+    "length": 14.5,
+    "speech": 12.355
+  },
+  {
+    "key": "solve",
+    "chapter": "线性组合",
+    "start": 240.5,
+    "length": 13.5,
+    "speech": 11.318
+  },
+  {
+    "key": "solve2",
+    "chapter": "线性组合",
+    "start": 254.0,
+    "length": 15.0,
+    "speech": 12.4
+  },
+  {
+    "key": "dot",
+    "chapter": "从一条直线到整个平面",
+    "start": 269.0,
+    "length": 12.5,
+    "speech": 10.753
+  },
+  {
+    "key": "single",
+    "chapter": "从一条直线到整个平面",
+    "start": 281.5,
+    "length": 13.5,
+    "speech": 11.363
+  },
+  {
+    "key": "lineone",
+    "chapter": "从一条直线到整个平面",
+    "start": 295.0,
+    "length": 12.5,
+    "speech": 10.315
+  },
+  {
+    "key": "linetwo",
+    "chapter": "从一条直线到整个平面",
+    "start": 307.5,
+    "length": 13.0,
+    "speech": 11.089
+  },
+  {
+    "key": "sweep",
+    "chapter": "从一条直线到整个平面",
+    "start": 320.5,
+    "length": 12.5,
+    "speech": 10.03
+  },
+  {
+    "key": "fill",
+    "chapter": "从一条直线到整个平面",
+    "start": 333.0,
+    "length": 14.5,
+    "speech": 12.399
+  },
+  {
+    "key": "span",
+    "chapter": "从一条直线到整个平面",
+    "start": 347.5,
+    "length": 15.5,
+    "speech": 13.219
+  },
+  {
+    "key": "proof",
+    "chapter": "从一条直线到整个平面",
+    "start": 363.0,
+    "length": 14.5,
+    "speech": 12.446
+  },
+  {
+    "key": "flatten",
+    "chapter": "共线与零向量",
+    "start": 377.5,
+    "length": 14.0,
+    "speech": 11.824
+  },
+  {
+    "key": "almost",
+    "chapter": "共线与零向量",
+    "start": 391.5,
+    "length": 14.0,
+    "speech": 12.094
+  },
+  {
+    "key": "large",
+    "chapter": "共线与零向量",
+    "start": 405.5,
+    "length": 13.0,
+    "speech": 10.968
+  },
+  {
+    "key": "parallel",
+    "chapter": "共线与零向量",
+    "start": 418.5,
+    "length": 13.5,
+    "speech": 11.694
+  },
+  {
+    "key": "many",
+    "chapter": "共线与零向量",
+    "start": 432.0,
+    "length": 14.0,
+    "speech": 12.094
+  },
+  {
+    "key": "onezero",
+    "chapter": "共线与零向量",
+    "start": 446.0,
+    "length": 11.5,
+    "speech": 10.02
+  },
+  {
+    "key": "bothzero",
+    "chapter": "共线与零向量",
+    "start": 457.5,
+    "length": 12.0,
+    "speech": 10.33
+  },
+  {
+    "key": "compare",
+    "chapter": "共线与零向量",
+    "start": 469.5,
+    "length": 16.0,
+    "speech": 13.968
+  },
+  {
+    "key": "orbit",
+    "chapter": "三维中的张成空间",
+    "start": 485.5,
+    "length": 14.0,
+    "speech": 11.591
+  },
+  {
+    "key": "plane",
+    "chapter": "三维中的张成空间",
+    "start": 499.5,
+    "length": 13.5,
+    "speech": 11.629
+  },
+  {
+    "key": "inplane",
+    "chapter": "三维中的张成空间",
+    "start": 513.0,
+    "length": 14.0,
+    "speech": 11.596
+  },
+  {
+    "key": "noheight",
+    "chapter": "三维中的张成空间",
+    "start": 527.0,
+    "length": 12.0,
+    "speech": 9.899
+  },
+  {
+    "key": "rise",
+    "chapter": "三维中的张成空间",
+    "start": 539.0,
+    "length": 13.5,
+    "speech": 11.725
+  },
+  {
+    "key": "stack",
+    "chapter": "三维中的张成空间",
+    "start": 552.5,
+    "length": 13.0,
+    "speech": 11.165
+  },
+  {
+    "key": "space",
+    "chapter": "三维中的张成空间",
+    "start": 565.5,
+    "length": 14.0,
+    "speech": 11.275
+  },
+  {
+    "key": "oblique",
+    "chapter": "三维中的张成空间",
+    "start": 579.5,
+    "length": 13.0,
+    "speech": 10.705
+  },
+  {
+    "key": "redundant",
+    "chapter": "线性相关与线性无关",
+    "start": 592.5,
+    "length": 13.5,
+    "speech": 11.022
+  },
+  {
+    "key": "loop",
+    "chapter": "线性相关与线性无关",
+    "start": 606.0,
+    "length": 13.0,
+    "speech": 10.83
+  },
+  {
+    "key": "trivial",
+    "chapter": "线性相关与线性无关",
+    "start": 619.0,
+    "length": 14.0,
+    "speech": 12.167
+  },
+  {
+    "key": "nontrivial",
+    "chapter": "线性相关与线性无关",
+    "start": 633.0,
+    "length": 15.5,
+    "speech": 13.3
+  },
+  {
+    "key": "somezero",
+    "chapter": "线性相关与线性无关",
+    "start": 648.5,
+    "length": 15.0,
+    "speech": 12.433
+  },
+  {
+    "key": "divide",
+    "chapter": "线性相关与线性无关",
+    "start": 663.5,
+    "length": 13.5,
+    "speech": 11.469
+  },
+  {
+    "key": "only",
+    "chapter": "线性相关与线性无关",
+    "start": 677.0,
+    "length": 13.0,
+    "speech": 11.054
+  },
+  {
+    "key": "independent",
+    "chapter": "线性相关与线性无关",
+    "start": 690.0,
+    "length": 15.5,
+    "speech": 12.749
+  },
+  {
+    "key": "zerotest",
+    "chapter": "线性相关与线性无关",
+    "start": 705.5,
+    "length": 13.5,
+    "speech": 11.015
+  },
+  {
+    "key": "exist",
+    "chapter": "基与坐标的唯一性",
+    "start": 719.0,
+    "length": 14.0,
+    "speech": 12.123
+  },
+  {
+    "key": "unique",
+    "chapter": "基与坐标的唯一性",
+    "start": 733.0,
+    "length": 15.0,
+    "speech": 12.682
+  },
+  {
+    "key": "subtract",
+    "chapter": "基与坐标的唯一性",
+    "start": 748.0,
+    "length": 14.5,
+    "speech": 12.181
+  },
+  {
+    "key": "extra",
+    "chapter": "基与坐标的唯一性",
+    "start": 762.5,
+    "length": 14.0,
+    "speech": 11.991
+  },
+  {
+    "key": "missing",
+    "chapter": "基与坐标的唯一性",
+    "start": 776.5,
+    "length": 15.0,
+    "speech": 12.816
+  },
+  {
+    "key": "defbasis",
+    "chapter": "基与坐标的唯一性",
+    "start": 791.5,
+    "length": 17.0,
+    "speech": 13.968
+  },
+  {
+    "key": "readstd",
+    "chapter": "基与坐标的唯一性",
+    "start": 808.5,
+    "length": 13.5,
+    "speech": 11.569
+  },
+  {
+    "key": "readnew",
+    "chapter": "基与坐标的唯一性",
+    "start": 822.0,
+    "length": 13.5,
+    "speech": 11.644
+  },
+  {
+    "key": "grid",
+    "chapter": "基与坐标的唯一性",
+    "start": 835.5,
+    "length": 15.0,
+    "speech": 12.854
+  },
+  {
+    "key": "quiz",
+    "chapter": "基与坐标的唯一性",
+    "start": 850.5,
+    "length": 13.0,
+    "speech": 11.225
+  },
+  {
+    "key": "answer",
+    "chapter": "基与坐标的唯一性",
+    "start": 863.5,
+    "length": 13.0,
+    "speech": 10.48
+  },
+  {
+    "key": "recap",
+    "chapter": "从基到线性变换",
+    "start": 876.5,
+    "length": 15.0,
+    "speech": 12.777
+  },
+  {
+    "key": "contrast",
+    "chapter": "从基到线性变换",
+    "start": 891.5,
+    "length": 14.5,
+    "speech": 12.137
+  },
+  {
+    "key": "next",
+    "chapter": "从基到线性变换",
+    "start": 906.0,
+    "length": 14.5,
+    "speech": 12.41
+  }
+]
